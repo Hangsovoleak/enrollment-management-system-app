@@ -87,7 +87,7 @@ public class TeacherDAO {
     }
 
     public boolean insert(Teacher teacher) {
-        String sqlUser = "INSERT INTO users (first_name, last_name) VALUES (?, ?)";
+        String sqlUser = "INSERT INTO users (first_name, last_name, gender_id) VALUES (?, ?, ?)";
         String sqlAuth = "INSERT INTO authentication (user_id, email, password_hash) VALUES (?, ?, ?)";
         String sqlProfile = "INSERT INTO teacher_profiles (user_id, employee_number) VALUES (?, ?)";
 
@@ -99,6 +99,7 @@ public class TeacherDAO {
                 try (PreparedStatement ps = conn.prepareStatement(sqlUser, Statement.RETURN_GENERATED_KEYS)) {
                     ps.setString(1, teacher.getFirstName());
                     ps.setString(2, teacher.getLastName());
+                    ps.setInt(3, 1);
                     ps.executeUpdate();
                     try (ResultSet keys = ps.getGeneratedKeys()) {
                         if (keys.next()) userId = keys.getInt(1);

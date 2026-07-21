@@ -8,7 +8,7 @@ import java.sql.SQLException;
  * Utility class to establish connection with MySQL Database.
  */
 public class DBConnection {
-    private static final String URL = "jdbc:mysql://localhost:3306/school_management";
+    private static final String URL = "jdbc:mysql://localhost:3306/enrollment_management";
     private static final String USER = "root";
     private static final String PASSWORD = "758595"; // Adjust based on your local MySQL credentials
     private static final String DRIVER = "com.mysql.cj.jdbc.Driver";

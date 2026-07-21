@@ -408,6 +408,14 @@ public class AdminDashboard extends JFrame {
                 JOptionPane.showMessageDialog(this, "Course created and scheduled successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
                 refreshAllData();
                 clearCourseForm();
+            }else {
+                // Warning alert pop-up when duplicate schedule/room/instructor is detected
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Cannot add course! A schedule conflict was detected (Room or Instructor is already assigned at this time).",
+                        "Scheduling Conflict Alert",
+                        JOptionPane.WARNING_MESSAGE
+                );
             }
         });
 
