@@ -3,6 +3,7 @@ package com.enrollment.dao;
 import com.enrollment.model.Course;
 import com.enrollment.util.DBConnection;
 
+import javax.swing.*;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -198,59 +199,168 @@ public class CourseDAO {
     public boolean insert(Course course) {
 
         if (isDuplicate(course)) {
-            System.out.println("Duplicate schedule found.");
             return false;
         }
 
-        String sql = "INSERT INTO courses (course_code, course_name, description) VALUES (?, ?, ?)";
+        Connection conn = null;
 
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try {
+
+            conn = DBConnection.getConnection();
+            conn.setAutoCommit(false);
+
+            // Insert into courses
+            String sqlCourse =
+                    "INSERT INTO courses(course_code, course_name, description) VALUES(?,?,?)";
+
+            PreparedStatement ps = conn.prepareStatement(
+                    sqlCourse,
+                    Statement.RETURN_GENERATED_KEYS);
 
             ps.setString(1, "CS-" + System.currentTimeMillis() % 10000);
             ps.setString(2, course.getCourseName());
             ps.setString(3, course.getDescription());
 
-            int affected = ps.executeUpdate();
+            ps.executeUpdate();
 
-            if (affected > 0) {
+            ResultSet rs = ps.getGeneratedKeys();
 
-                ResultSet rs = ps.getGeneratedKeys();
-
-                if (rs.next()) {
-                    course.setId(rs.getInt(1));
-                }
-
-                return true;
+            if (!rs.next()) {
+                conn.rollback();
+                return false;
             }
 
-        } catch (SQLException e) {
+            int courseId = rs.getInt(1);
+
+            // Parse schedule
+            String[] part = course.getScheduleTime().split(" ");
+
+            String day = part[0];
+
+            String[] time = part[1].split("-");
+
+            String start = time[0];
+
+            String end = time[1];
+
+            // Insert into course_sessions
+            String sqlSession =
+                    "INSERT INTO course_sessions(course_id, teacher_id, session_name, day_of_week, start_time, end_time, room) VALUES(?,?,?,?,?,?,?)";
+
+            PreparedStatement ps2 = conn.prepareStatement(sqlSession);
+
+            ps2.setInt(1, courseId);
+            ps2.setInt(2, course.getTeacherId());
+            ps2.setString(3, course.getCourseName());
+            ps2.setString(4, day);
+            ps2.setTime(5, Time.valueOf(start));
+            ps2.setTime(6, Time.valueOf(end));
+            ps2.setString(7, course.getRoom());
+
+            ps2.executeUpdate();
+
+            conn.commit();
+
+            return true;
+
+        } catch (Exception e) {
+
             e.printStackTrace();
+
+            try {
+                if (conn != null)
+                    conn.rollback();
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+
+        } finally {
+
+            try {
+                if (conn != null) {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                }
+            } catch (Exception e) {
+            }
+
         }
 
         return false;
     }
-
     public boolean update(Course course) {
 
         if (isDuplicateForUpdate(course)) {
-            System.out.println("Duplicate schedule found.");
             return false;
         }
 
-        String sql = "UPDATE courses SET course_name=?, description=? WHERE id=?";
+        Connection conn = null;
 
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
 
-            ps.setString(1, course.getCourseName());
-            ps.setString(2, course.getDescription());
-            ps.setInt(3, course.getId());
+            conn = DBConnection.getConnection();
+            conn.setAutoCommit(false);
 
-            return ps.executeUpdate() > 0;
+            // Update courses
+            String sql1 =
+                    "UPDATE courses SET course_name=?, description=? WHERE id=?";
 
-        } catch (SQLException e) {
+            PreparedStatement ps1 = conn.prepareStatement(sql1);
+
+            ps1.setString(1, course.getCourseName());
+            ps1.setString(2, course.getDescription());
+            ps1.setInt(3, course.getId());
+
+            ps1.executeUpdate();
+
+            // Parse schedule
+            String[] part = course.getScheduleTime().split(" ");
+
+            String day = part[0];
+
+            String[] time = part[1].split("-");
+
+            // Update course_sessions
+            String sql2 =
+                    "UPDATE course_sessions SET teacher_id=?, session_name=?, day_of_week=?, start_time=?, end_time=?, room=? WHERE course_id=?";
+
+            PreparedStatement ps2 = conn.prepareStatement(sql2);
+
+            ps2.setInt(1, course.getTeacherId());
+            ps2.setString(2, course.getCourseName());
+            ps2.setString(3, day);
+            ps2.setTime(4, Time.valueOf(time[0]));
+            ps2.setTime(5, Time.valueOf(time[1]));
+            ps2.setString(6, course.getRoom());
+            ps2.setInt(7, course.getId());
+
+            ps2.executeUpdate();
+
+            conn.commit();
+
+            return true;
+
+        } catch (Exception e) {
+
             e.printStackTrace();
+
+            try {
+                if (conn != null)
+                    conn.rollback();
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+
+        } finally {
+
+            try {
+                if (conn != null) {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                }
+            } catch (Exception e) {
+            }
+
         }
 
         return false;
