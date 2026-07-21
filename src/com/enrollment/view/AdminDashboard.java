@@ -401,34 +401,94 @@ public class AdminDashboard extends JFrame {
         JButton btnClear = new JButton("Clear");
 
         btnAdd.addActionListener(e -> {
+
             Teacher t = (Teacher) comboCourseTeacher.getSelectedItem();
-            if (t == null) return;
-            Course c = new Course(0, txtCourseName.getText().trim(), txtCourseDesc.getText().trim(), txtCourseSchedule.getText().trim(), txtCourseRoom.getText().trim(), t.getId());
-            if (courseDAO.insert(c)) {
-                JOptionPane.showMessageDialog(this, "Course created and scheduled successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
-                refreshAllData();
-                clearCourseForm();
-            }else {
-                // Warning alert pop-up when duplicate schedule/room/instructor is detected
+
+            if (t == null) {
+                JOptionPane.showMessageDialog(this, "Please select an instructor.");
+                return;
+            }
+
+            Course c = new Course(
+                    0,
+                    txtCourseName.getText().trim(),
+                    txtCourseDesc.getText().trim(),
+                    txtCourseSchedule.getText().trim(),
+                    txtCourseRoom.getText().trim(),
+                    t.getId()
+            );
+
+            boolean success = courseDAO.insert(c);
+
+            if (success) {
+
                 JOptionPane.showMessageDialog(
                         this,
-                        "Cannot add course! A schedule conflict was detected (Room or Instructor is already assigned at this time).",
-                        "Scheduling Conflict Alert",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        "Course created successfully.",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE);
+
+                refreshAllData();
+                clearCourseForm();
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Cannot add course!\n\nThe same Schedule Time, Room and Instructor already exist.",
+                        "Scheduling Conflict",
+                        JOptionPane.WARNING_MESSAGE);
+
             }
+
         });
 
         btnEdit.addActionListener(e -> {
-            if (txtCourseId.getText().isEmpty()) return;
+
+            if (txtCourseId.getText().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please select a course.");
+                return;
+            }
+
             Teacher t = (Teacher) comboCourseTeacher.getSelectedItem();
-            if (t == null) return;
-            Course c = new Course(Integer.parseInt(txtCourseId.getText()), txtCourseName.getText().trim(), txtCourseDesc.getText().trim(), txtCourseSchedule.getText().trim(), txtCourseRoom.getText().trim(), t.getId());
-            if (courseDAO.update(c)) {
-                JOptionPane.showMessageDialog(this, "Course details updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
+
+            if (t == null) {
+                JOptionPane.showMessageDialog(this, "Please select an instructor.");
+                return;
+            }
+
+            Course c = new Course(
+                    Integer.parseInt(txtCourseId.getText()),
+                    txtCourseName.getText().trim(),
+                    txtCourseDesc.getText().trim(),
+                    txtCourseSchedule.getText().trim(),
+                    txtCourseRoom.getText().trim(),
+                    t.getId()
+            );
+
+            boolean success = courseDAO.update(c);
+
+            if (success) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Course updated successfully.",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE);
+
                 refreshAllData();
                 clearCourseForm();
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Cannot update course!\n\nThe same Schedule Time, Room and Instructor already exist.",
+                        "Scheduling Conflict",
+                        JOptionPane.WARNING_MESSAGE);
+
             }
+
         });
 
         btnDelete.addActionListener(e -> {
